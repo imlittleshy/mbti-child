@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBTI Child Test - 做题界面</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#8B5CF6', // 紫色
+                        secondary: '#10B981', // 绿色
+                        accent: '#F59E0B', // 黄色
+                        info: '#3B82F6', // 蓝色
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .gradient-btn {
+                background: linear-gradient(135deg, #8B5CF6 0%, #3B82F6 100%);
+            }
+            .gradient-btn:disabled {
+                background: linear-gradient(135deg, #D1D5DB 0%, #9CA3AF 100%);
+            }
+            .progress-bar {
+                background: linear-gradient(90deg, #8B5CF6 0%, #3B82F6 100%);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+    <!-- 做题界面 -->
+    <div id="questions-screen" class="flex-1 flex flex-col">
+        <!-- 顶部进度栏 -->
+        <div class="sticky top-0 z-10 bg-white shadow-sm px-4 py-3">
+            <div class="max-w-md mx-auto">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-medium text-gray-700">第3题/共35题</span>
+                    <span class="text-sm font-medium text-gray-700">婴儿期 0-3岁</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                    <div class="progress-bar h-2 rounded-full" style="width: 8.57%"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 中部题目区 -->
+        <div class="flex-1 flex items-center justify-center px-4 py-8">
+            <div class="w-full max-w-md bg-white rounded-xl shadow-lg p-6">
+                <!-- 题目序号和类型 -->
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-sm font-medium text-gray-500">Question 3</span>
+                    <span class="text-xs px-2 py-1 rounded-full bg-orange-100 text-orange-800">【关键节点】</span>
+                </div>
+                
+                <!-- 题目内容 -->
+                <h2 class="text-lg font-medium text-gray-800 mb-6 text-center">
+                    当你的孩子第一次尝试自己吃饭时，弄得满身都是食物，你会怎么做？
+                </h2>
+                
+                <!-- 选项 -->
+                <div class="space-y-3">
+                    <div class="option flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50">
+                        <input type="radio" name="answer" id="option-a" class="w-5 h-5 text-primary focus:ring-primary">
+                        <label for="option-a" class="ml-3 text-gray-700">
+                            A. 耐心鼓励，让她继续尝试，事后再清理
+                        </label>
+                    </div>
+                    <div class="option flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50">
+                        <input type="radio" name="answer" id="option-b" class="w-5 h-5 text-primary focus:ring-primary">
+                        <label for="option-b" class="ml-3 text-gray-700">
+                            B. 担心她弄脏自己，选择喂她吃饭
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 底部操作栏 -->
+        <div class="sticky bottom-0 z-10 bg-white shadow-sm px-4 py-3">
+            <div class="max-w-md mx-auto flex justify-between">
+                <button id="prev-btn" class="gradient-btn px-6 py-2 rounded-lg text-white font-medium disabled:cursor-not-allowed disabled:opacity-75" disabled>
+                    上一题
+                </button>
+                <button id="next-btn" class="gradient-btn px-6 py-2 rounded-lg text-white font-medium disabled:cursor-not-allowed disabled:opacity-75" disabled>
+                    下一题
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 题目数据
+        const questions = [
+            // 第一阶段：婴儿期（0-3岁）
+            {
+                id: 1,
+                phase: "婴儿期 0-3岁",
+                type: "日常场景",
+                content: "带孩子去亲戚家串门，面对一群陌生人主动逗弄、想要抱她，你会怎么做？",
+                options: [
+                    { text: "A. 鼓励亲戚抱抱，笑着引导孩子和大家打招呼", score: "+E" },
+                    { text: "B. 先护住孩子，等他观察熟悉后，再看他是否愿意被抱", score: "+I" }
+                ],
+                points: 1
+            },
+            {
+                id: 2,
+                phase: "婴儿期 0-3岁",
+                type: "日常场景",
+                content: "当你的孩子第一次尝试自己吃饭时，弄得满身都是食物，你会怎么做？",
+                options: [
+                    { text: "A. 耐心鼓励，让她继续尝试，事后再清理", score: "+E" },
+                    { text: "B. 担心她弄脏自己，帮忙喂她吃饭", score: "+I" }
+                ],
+                points: 1
+            },
+            {
+                id: 3,
+                phase: "婴儿期 0-3岁",
+                type: "日常场景",
+                content: "周岁抓周仪式上，孩子面对书本、玩具、积木、小乐器等物品，迟迟不伸手，你会？",
+                options: [
+                    { text: "A. 拿起其中两样小玩具，吸引她主动去抓", score: "+E" },
+                    { text: "B. 不干预，静静等待，看她最终会主动选择哪一样", score: "+I" }
+                ],
+                points: 1
+            },
+            {
+                id: 4,
+                phase: "婴儿期 0-3岁",
+                type: "日常场景",
+                content: "孩子醒后看到身边有新的毛绒玩具，表现出好奇，你会怎么做？",
+                options: [
+                    { text: "A. 拿起玩具和孩子互动，模仿玩具说话，陪她一起玩", score: "+E" },
+                    { text: "B. 把玩具放在孩子手边，让她自己触摸、摆弄", score: "+I" }
+                ],
+                points: 1
+            },
+            
+            // 第二阶段：幼儿期（4-6岁）
+            {
+                id: 5,
+                phase: "幼儿期 4-6岁",
+                type: "关键节点",
+                content: "孩子第一次上幼儿园，进教室前紧紧拉着你的衣角，哭闹着不肯放手，你会？",
+                options: [
+                    { text: "A. 温柔但坚定地和孩子告别，告诉她放学准时来接，转身离开不拖延", score: "+E, +J" },
+                    { text: "B. 陪着孩子在教室门口待一会儿，陪她熟悉环境后，再慢慢离开", score: "+I, +P" }
+                ],
+                points: 3
+            },
+            {
+                id: 6,
+                phase: "幼儿期 4-6岁",
+                type: "日常场景",
+                content: "孩子在公园看到一群小朋友玩捉迷藏，只站在旁边看，不主动加入，你会？",
+                options: [
+                    { text: "A. 拉着孩子的手，鼓励她勇敢加入，帮她向小朋友打招呼", score: "+E" },
+                    { text: "B. 站在旁边陪着他，告诉她\"想玩的时候，妈妈陪你过去\"，不强迫", score: "+I" }
+                ],
+                points: 1
+            },
+            {
+                id: 7,
+                phase: "幼儿期 4-6岁",
+                type: "关键节点",
+                content: "给孩子报兴趣班，面对舞蹈和绘画两种试听课，孩子犹豫不定，你会倾向于？",
+                options: [
+                    { text: "A. 推荐其中一门课，告诉孩子兴趣班可以认识很多小伙伴，一起上课很有趣", score: "+E, +S" },
+                    { text: "B. 尊重孩子的意愿，无论是否去上课，都支持他的选择", score: "+I, +N" }
+                ],
+                points: 3
+            },
+            {
+                id: 8,
+                phase: "幼儿期 4-6岁",
+                type: "日常场景",
+                content: "孩子玩积木时，总是不按图册搭建，而是把积木堆成奇怪的形状，说是\"外星房子\"，你会？",
+                options: [
+                    { text: "A. 告诉孩子正确的搭建方法，引导他如何用积木搭好房子", score: "+S" },
+                    { text: "B. 夸奖孩子有想象力，蹲下来听她讲解\"外星房子\"的样子", score: "+N" }
+                ],
+                points: 1
+            },
+            {
+                id: 9,
+                phase: "幼儿期 4-6岁",
+                type: "关键节点",
+                content: "孩子在幼儿园被其他小朋友抢了心爱的玩具，委屈地哭着找你，你会怎么做？",
+                options: [
+                    { text: "A. 鼓励孩子自己去找小朋友沟通，要回玩具，教她表达自己的想法", score: "+E, +T" },
+                    { text: "B. 先安抚孩子的情绪，帮她找小朋友协商，或者给孩子换一个新玩具", score: "+I, +F" }
+                ],
+                points: 3
+            },
+            {
+                id: 10,
+                phase: "幼儿期 4-6岁",
+                type: "日常场景",
+                content: "带孩子逛超市，她对货架上的陌生零食充满好奇，不停追问你\"这是什么味道\"，你会？",
+                options: [
+                    { text: "A. 耐心解答，全都拿给她看、让她闻，有合适的就买给她尝试", score: "+S" },
+                    { text: "B. 简单解答后，引导他想象\"这个零食和你吃过的xx味道比较像\"", score: "+N" }
+                ],
+                points: 1
+            },
+            
+            // 第三阶段：童年期（7-12岁）
+            {
+                id: 11,
+                phase: "童年期 7-12岁",
+                type: "关键节点",
+                content: "孩子期末考试成绩不理想，比上次退步很多，拿着试卷不敢告诉你，你会？",
+                options: [
+                    { text: "A. 提醒孩子最近学习松懈，和她一起分析错题，制定复习计划", score: "+T, +J" },
+                    { text: "B. 先安抚孩子的情绪，告诉他不用害怕，偶尔考差一次没什么大不了", score: "+F, +P" }
+                ],
+                points: 3
+            },
+            {
+                id: 12,
+                phase: "童年期 7-12岁",
+                type: "日常场景",
+                content: "孩子的书桌总是乱糟糟的，书本、文具随意堆放，你会怎么做？",
+                options: [
+                    { text: "A. 每天提醒孩子整理书桌，教他、她分类摆放文具、书本，养成整齐的习惯", score: "+J" },
+                    { text: "B. 不强制要求，只要她能找到自己的东西，乱一点也没关系", score: "+P" }
+                ],
+                points: 1
+            },
+            {
+                id: 13,
+                phase: "童年期 7-12岁",
+                type: "关键节点",
+                content: "孩子把家里的玩具、小家电拆开，想看看里面的构造，弄得满地都是零件，你会？",
+                options: [
+                    { text: "A. 告诉孩子破坏东西是浪费行为，让她自己把零件收拾好，不许再拆", score: "+T, +J" },
+                    { text: "B. 陪孩子一起研究零件，了解各个部件的作用，之后一起收拾干净", score: "+F, +N" }
+                ],
+                points: 3
+            },
+            {
+                id: 14,
+                phase: "童年期 7-12岁",
+                type: "日常场景",
+                content: "孩子的好朋友来家里玩，不小心打碎了他最心爱的摆件，好朋友吓得哭了，你会？",
+                options: [
+                    { text: "A. 告诉孩子\"好朋友不是故意的\"，引导她原谅对方，一起收拾碎片", score: "+F" },
+                    { text: "B. 先引导好朋友道歉，让他们一起计算摆件的价值，给予适当补偿", score: "+T" }
+                ],
+                points: 1
+            },
+            {
+                id: 15,
+                phase: "童年期 7-12岁",
+                type: "关键节点",
+                content: "学校组织班级活动，让孩子选择\"组织策划\"或\"幕后帮忙\"，孩子害怕出错，不想选组织策划，你会？",
+                options: [
+                    { text: "A. 鼓励孩子挑战自己，教她简单的策划方法，告诉她\"出错也没关系\"", score: "+E, +J" },
+                    { text: "B. 尊重孩子的选择，告诉她\"幕后帮忙也很重要\"，不强迫她突破自己", score: "+I, +P" }
+                ],
+                points: 3
+            },
+            {
+                id: 16,
+                phase: "童年期 7-12岁",
+                type: "日常场景",
+                content: "周末安排家庭大扫除，你让孩子分担家务，她表现出不情愿，你会？",
+                options: [
+                    { text: "A. 制定家务清单，明确孩子的任务，告诉她\"每个人都要分担家庭责任\"", score: "+T, +J" },
+                    { text: "B. 用鼓励的方式，比如\"你帮妈妈擦桌子，妈妈就让你玩10分钟游戏\"", score: "+F, +P" }
+                ],
+                points: 1
+            },
+            {
+                id: 17,
+                phase: "童年期 7-12岁",
+                type: "关键节点",
+                content: "孩子告诉你，班里有同学被欺负，她想帮忙但又害怕被牵连，你会？",
+                options: [
+                    { text: "A. 冷静观察，先告诉老师，让老师来解决，不要自己贸然上前", score: "+T, +S" },
+                    { text: "B. 尽自己所能帮忙，比如联合其他同学一起制止霸凌行为", score: "+F, +N" }
+                ],
+                points: 3
+            },
+            {
+                id: 18,
+                phase: "童年期 7-12岁",
+                type: "日常场景",
+                content: "孩子做完作业后，不想复习，想先看一集动画片，你会怎么做？",
+                options: [
+                    { text: "A.遵循\"先复习后娱乐\"的规则，复习完了，才可以看动画片", score: "+J" },
+                    { text: "B.允许先看动画片，告诉孩子\"看完这集动画片，就要去复习\"", score: "+P" }
+                ],
+                points: 1
+            },
+            {
+                id: 19,
+                phase: "童年期 7-12岁",
+                type: "关键节点",
+                content: "孩子交友偏好很单一，只和1-2个性格相近的同学一起玩，不愿意认识新同学，你会？",
+                options: [
+                    { text: "A. 鼓励她认识新伙伴，告诉她\"多交好朋友更快乐\"", score: "+E, +S" },
+                    { text: "B. 不干预，尊重她的交友选择", score: "+I, +N" }
+                ],
+                points: 3
+            },
+            {
+                id: 20,
+                phase: "童年期 7-12岁",
+                type: "日常场景",
+                content: "孩子问你\"为什么某个人看起来不开心\"，你会怎么回答？",
+                options: [
+                    { text: "A. 告诉孩子\"因为他遇到了某个困难\"", score: "+T, +S" },
+                    { text: "B. 引导他换位思考，理解那个人的痛苦之处", score: "+F, +N" }
+                ],
+                points: 1
+            },
+            
+            // 第四阶段：青春期（13-18岁）
+            {
+                id: 21,
+                phase: "青春期 13-18岁",
+                type: "关键节点",
+                content: "高二文理分科，孩子逻辑思维强，但非常热爱文学创作，坚持要选文科，你认为理科更有前途，会怎么做？",
+                options: [
+                    { text: "A. 摆事实讲道理，分析理科的就业前景、薪资水平，说服孩子选理科", score: "+T, +J" },
+                    { text: "B. 尊重孩子的热爱，告诉她\"选择自己喜欢的，才能坚持下去\"，支持她选文科", score: "+F, +P" }
+                ],
+                points: 3
+            },
+            {
+                id: 22,
+                phase: "青春期 13-18岁",
+                type: "日常场景",
+                content: "孩子叛逆期，经常把自己关在房间里，不喜欢和你沟通日常，你会？",
+                options: [
+                    { text: "A. 主动敲门，找孩子感兴趣的话题聊天，尽可能了解她的想法", score: "+E, +J" },
+                    { text: "B. 不打扰，把想说的话写在纸条上放在她门口，等她愿意的时候主动找你交流", score: "+I, +P" }
+                ],
+                points: 1
+            },
+            {
+                id: 23,
+                phase: "青春期 13-18岁",
+                type: "关键节点",
+                content: "发现孩子有暗恋的同学，情绪波动很大，影响了学习，你会？",
+                options: [
+                    { text: "A. 和孩子谈话，告知高考的重要性，建议她高考完之后再去考虑恋爱", score: "+T, +J" },
+                    { text: "B. 倾听孩子的心事，教她如何处理好和对方的感情，兼顾学习和情绪", score: "+F, +P" }
+                ],
+                points: 3
+            },
+            {
+                id: 24,
+                phase: "青春期 13-18岁",
+                type: "日常场景",
+                content: "孩子的朋友圈只发自己的想法和爱好，很少和别人互动，也不点赞评论别人，你会？",
+                options: [
+                    { text: "A. 提醒孩子多和朋友互动，告诉她\"朋友圈是用来维系感情的\"，让她主动点赞评论", score: "+E, +S" },
+                    { text: "B. 不干预，并觉得\"朋友圈是自己的空间，想怎么发就怎么发\"", score: "+I, +N" }
+                ],
+                points: 1
+            },
+            {
+                id: 25,
+                phase: "青春期 13-18岁",
+                type: "关键节点",
+                content: "孩子和你发生严重的意见分歧（比如染发、买贵重物品），坚持自己的想法，和你争吵，你会？",
+                options: [
+                    { text: "A. 不同意，坚持自己的观点，在不适当的决定上面坚决不能让步", score: "+T, +J" },
+                    { text: "B. 先倾听孩子的想法和理由，和他协商，寻找双方都能接受的办法", score: "+F, +P" }
+                ],
+                points: 3
+            },
+            {
+                id: 26,
+                phase: "青春期 13-18岁",
+                type: "日常场景",
+                content: "孩子面对社会热点事件（如校园霸凌、公益救助），和你讨论时，你会倾向于？",
+                options: [
+                    { text: "A. 一起分析事件的利弊、背后的原因，对社会有什么影响", score: "+T, +S" },
+                    { text: "B. 和孩子一起讨论事件中的当事人，好奇他们的真实感受", score: "+F, +N" }
+                ],
+                points: 1
+            },
+            {
+                id: 27,
+                phase: "青春期 13-18岁",
+                type: "关键节点",
+                content: "高考前高压阶段，孩子压力大，复习节奏混乱，你会？",
+                options: [
+                    { text: "A. 主动帮孩子制定详细到小时的复习计划，确保复习效率", score: "+J, +S" },
+                    { text: "B. 不强迫孩子制定计划，鼓励她\"按照自己的节奏来就好\"，先缓解压力", score: "+P, +N" }
+                ],
+                points: 3
+            },
+            {
+                id: 28,
+                phase: "青春期 13-18岁",
+                type: "日常场景",
+                content: "孩子喜欢熬夜玩手机、刷视频，早上起不来，影响作息，你会？",
+                options: [
+                    { text: "A. 晚上按时没收手机，养成早睡早起的习惯后才停止没收", score: "+J" },
+                    { text: "B. 和孩子约定玩手机的时间，允许他偶尔熬夜，但不能影响上学", score: "+P" }
+                ],
+                points: 1
+            },
+            {
+                id: 29,
+                phase: "青春期 13-18岁",
+                type: "日常场景",
+                content: "孩子和朋友吵架，心情低落，不愿意说话，你会怎么做？",
+                options: [
+                    { text: "A. 主动询问吵架的原因，帮她分析对错，教她怎么和朋友和好", score: "+E, +T" },
+                    { text: "B. 默默陪在她身边，安慰她，等她愿意主动说出心事", score: "+I, +F" }
+                ],
+                points: 1
+            },
+            {
+                id: 30,
+                phase: "青春期 13-18岁",
+                type: "关键节点",
+                content: "孩子参加竞赛失利，付出了很多努力却没有获奖，变得自卑、不想再尝试，你会？",
+                options: [
+                    { text: "A. 告诉孩子\"失利不可怕，总结经验教训，下次努力就好\"，鼓励继续尝试", score: "+T, +J" },
+                    { text: "B. 先安抚孩子的情绪，告诉她\"你已经很优秀了\"，不愿意就不尝试了", score: "+F, +P" }
+                ],
+                points: 3
+            },
+            {
+                id: 31,
+                phase: "青春期 13-18岁",
+                type: "日常场景",
+                content: "孩子买衣服时，更倾向于选择小众、有设计感的款式，而不是流行的款式，你会？",
+                options: [
+                    { text: "A. 建议孩子选流行的款式，因为小众款式不好搭配", score: "+S, +E" },
+                    { text: "B. 觉得孩子喜欢最重要，尊重她的穿衣选择", score: "+N, +I" }
+                ],
+                points: 1
+            },
+            {
+                id: 32,
+                phase: "青春期 13-18岁",
+                type: "关键节点",
+                content: "孩子想利用假期做志愿者，增长见识，你担心影响学习，你会？",
+                options: [
+                    { text: "A. 拒绝孩子的想法，让她利用假期复习功课，告诉她\"现阶段学习最重要\"", score: "+T, +J" },
+                    { text: "B. 支持孩子的决定，学习不在一时，帮她找合适的志愿项目", score: "+F, +P" }
+                ],
+                points: 3
+            },
+            {
+                id: 33,
+                phase: "青春期 13-18岁",
+                type: "日常场景",
+                content: "孩子和你分享他的理想（比如当艺术家、环游世界），你觉得不切实际，你会？",
+                options: [
+                    { text: "A. 给孩子分析，要实现这个梦想需要做好哪些准备，实现的可能性如何", score: "+T, +S" },
+                    { text: "B. 肯定孩子的理想，告诉她\"只要你努力，就有可能实现\"，鼓励他追求自己的梦想", score: "+F, +N" }
+                ],
+                points: 1
+            },
+            {
+                id: 34,
+                phase: "青春期 13-18岁",
+                type: "关键节点",
+                content: "高考志愿填报，孩子想选自己喜欢但就业前景一般的专业，你想让他选热门、稳定的专业，你会？",
+                options: [
+                    { text: "A. 帮她分析热门专业的优势，优先考虑未来的就业", score: "+T, +S" },
+                    { text: "B. 认为兴趣是最好的老师，哪怕就业难，也不能选自己不感兴趣的专业", score: "+F, +N" }
+                ],
+                points: 3
+            },
+            {
+                id: 35,
+                phase: "青春期 13-18岁",
+                type: "关键节点",
+                content: "孩子成年礼上，和你谈心，表达想大学毕业后远离家乡，去国外发展的想法，你会？",
+                options: [
+                    { text: "A. 劝说孩子留在国内，告诉她\"国内更安全，工作机会也很多\"", score: "+S, +J" },
+                    { text: "B. 支持孩子的决定，无论她去哪里，都全力支持", score: "+N, +P" }
+                ],
+                points: 3
+            }
+        ];
+        
+        // 选项点击事件
+        const options = document.querySelectorAll('.option');
+        const nextBtn = document.getElementById('next-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        
+        // 当前题目编号
+        let currentQuestion = 0; // 从0开始索引
+        const totalQuestions = questions.length;
+        
+        // 存储用户选择
+        const userSelections = new Array(totalQuestions).fill(null);
+        
+        // 更新题目显示
+        function updateQuestion() {
+            const question = questions[currentQuestion];
+            
+            // 更新题目内容
+            const questionContent = document.querySelector('h2.text-lg.font-medium.text-gray-800');
+            if (questionContent) {
+                questionContent.textContent = question.content;
+            }
+            
+            // 更新题目序号
+            const questionNumber = document.querySelector('.text-sm.font-medium.text-gray-500');
+            if (questionNumber) {
+                questionNumber.textContent = `Question ${question.id}`;
+            }
+            
+            // 更新题目类型
+            const questionType = document.querySelector('.text-xs.px-2.py-1.rounded-full');
+            if (questionType) {
+                if (question.type === "关键节点") {
+                    questionType.textContent = `【${question.type}】`;
+                    questionType.className = "text-xs px-2 py-1 rounded-full bg-orange-100 text-orange-800";
+                } else {
+                    questionType.textContent = `【${question.type}】`;
+                    questionType.className = "text-xs px-2 py-1 rounded-full bg-gray-100 text-gray-800";
+                }
+            }
+            
+            // 更新选项
+            const optionElements = document.querySelectorAll('.option label');
+            if (optionElements.length === 2) {
+                optionElements[0].textContent = question.options[0].text;
+                optionElements[1].textContent = question.options[1].text;
+            }
+            
+            // 更新进度信息
+            const progressText = document.querySelector('.flex.justify-between.items-center.mb-2 span:first-child');
+            const phaseText = document.querySelector('.flex.justify-between.items-center.mb-2 span:last-child');
+            const progressBar = document.querySelector('.progress-bar');
+            
+            if (progressText) {
+                progressText.textContent = `第${question.id}题/共${totalQuestions}题`;
+            }
+            
+            if (phaseText) {
+                phaseText.textContent = question.phase;
+            }
+            
+            if (progressBar) {
+                const progressPercentage = (question.id / totalQuestions) * 100;
+                progressBar.style.width = `${progressPercentage}%`;
+            }
+            
+            // 重置选项状态
+            options.forEach(opt => {
+                opt.classList.remove('bg-blue-50', 'border-primary');
+            });
+            
+            // 重置单选按钮
+            const radioButtons = document.querySelectorAll('input[type="radio"]');
+            radioButtons.forEach(radio => {
+                radio.checked = false;
+            });
+            
+            // 恢复之前的选择
+            if (userSelections[currentQuestion] !== null) {
+                const selectedOption = userSelections[currentQuestion];
+                if (selectedOption === 0 || selectedOption === 1) {
+                    options[selectedOption].classList.add('bg-blue-50', 'border-primary');
+                    radioButtons[selectedOption].checked = true;
+                    nextBtn.disabled = false;
+                }
+            } else {
+                // 禁用下一题按钮
+                nextBtn.disabled = true;
+            }
+            
+            // 控制上一题按钮状态
+            if (question.id === 1) {
+                prevBtn.disabled = true;
+            } else {
+                prevBtn.disabled = false;
+            }
+        }
+        
+        // 初始化显示第一题
+        updateQuestion();
+        
+        options.forEach((option, index) => {
+            option.addEventListener('click', function() {
+                // 移除其他选项的选中状态
+                options.forEach(opt => {
+                    opt.classList.remove('bg-blue-50', 'border-primary');
+                });
+                // 添加当前选项的选中状态
+                this.classList.add('bg-blue-50', 'border-primary');
+                // 记录用户选择
+                userSelections[currentQuestion] = index;
+                // 启用下一题按钮
+                nextBtn.disabled = false;
+            });
+        });
+        
+        // 计算MBTI结果
+        function calculateMBTI() {
+            // 获取家长MBTI
+            const parentMbti = localStorage.getItem('parentMbti') || '';
+            
+            // 初始化维度分值
+            const scores = {
+                E: 0,
+                I: 0,
+                S: 0,
+                N: 0,
+                T: 0,
+                F: 0,
+                J: 0,
+                P: 0
+            };
+            
+            // 1. 家长MBTI的影响（权重20%）：各维度+3
+            if (parentMbti) {
+                if (parentMbti.includes('E')) scores.E += 3;
+                if (parentMbti.includes('I')) scores.I += 3;
+                if (parentMbti.includes('S')) scores.S += 3;
+                if (parentMbti.includes('N')) scores.N += 3;
+                if (parentMbti.includes('T')) scores.T += 3;
+                if (parentMbti.includes('F')) scores.F += 3;
+                if (parentMbti.includes('J')) scores.J += 3;
+                if (parentMbti.includes('P')) scores.P += 3;
+            }
+            
+            // 2. 养育选择的影响（权重80%）：根据题目选择计算分值
+            userSelections.forEach((selection, index) => {
+                if (selection !== null) {
+                    const question = questions[index];
+                    const selectedOption = question.options[selection];
+                    const scoreText = selectedOption.score;
+                    const points = question.type === "关键节点" ? 3 : 1;
+                    
+                    // 解析分数并累加
+                    if (scoreText.includes('+E')) scores.E += points;
+                    if (scoreText.includes('+I')) scores.I += points;
+                    if (scoreText.includes('+S')) scores.S += points;
+                    if (scoreText.includes('+N')) scores.N += points;
+                    if (scoreText.includes('+T')) scores.T += points;
+                    if (scoreText.includes('+F')) scores.F += points;
+                    if (scoreText.includes('+J')) scores.J += points;
+                    if (scoreText.includes('+P')) scores.P += points;
+                }
+            });
+            
+            // 3. 确定最终MBTI类型
+            let mbti = '';
+            mbti += scores.E > scores.I ? 'E' : 'I';
+            mbti += scores.S > scores.N ? 'S' : 'N';
+            mbti += scores.T > scores.F ? 'T' : 'F';
+            mbti += scores.J > scores.P ? 'J' : 'P';
+            
+            // 存储结果
+            localStorage.setItem('childMbti', mbti);
+            localStorage.setItem('mbtiScores', JSON.stringify(scores));
+            
+            return mbti;
+        }
+        
+        // 下一题按钮点击事件
+        nextBtn.addEventListener('click', function() {
+            // 增加题目编号
+            currentQuestion++;
+            
+            // 检查是否达到最后一题
+            if (currentQuestion >= totalQuestions) {
+                // 计算MBTI结果
+                calculateMBTI();
+                // 跳转到结果页面
+                window.location.href = 'result.html';
+            } else {
+                // 更新题目显示
+                updateQuestion();
+            }
+        });
+        
+        // 上一题按钮点击事件
+        prevBtn.addEventListener('click', function() {
+            // 减少题目编号
+            currentQuestion--;
+            
+            // 检查是否是第一题
+            if (currentQuestion < 0) {
+                currentQuestion = 0;
+            }
+            
+            // 更新题目显示
+            updateQuestion();
+        });
+    </script>
+</body>
+</html>

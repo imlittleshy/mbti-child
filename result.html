@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBTI Child Test - 结果界面</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#8B5CF6', // 紫色
+                        secondary: '#10B981', // 绿色
+                        accent: '#F59E0B', // 黄色
+                        info: '#3B82F6', // 蓝色
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                },
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .gradient-btn {
+                background: linear-gradient(135deg, #8B5CF6 0%, #3B82F6 100%);
+            }
+            .gradient-btn:disabled {
+                background: linear-gradient(135deg, #D1D5DB 0%, #9CA3AF 100%);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+    <!-- 结果界面 -->
+    <div id="result-screen" class="flex-1 flex flex-col items-center justify-center px-4 py-12">
+        <div class="w-full max-w-md bg-white rounded-xl shadow-lg p-8">
+            <!-- 小孩人格画像展示区 -->
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold mb-2 text-gray-800">你的女儿是</h1>
+                <div class="inline-block px-6 py-2 rounded-full bg-primary text-white text-2xl font-bold mb-6" id="child-mbti">
+                    INTJ
+                </div>
+                
+                <!-- 词云图 -->
+                <div class="bg-gray-50 rounded-lg p-4 mb-6" id="word-cloud">
+                    <div class="flex flex-wrap justify-center gap-2">
+                        <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-sm">独立</span>
+                        <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-sm">完美主义</span>
+                        <span class="px-3 py-1 rounded-full bg-green-100 text-green-800 text-sm">寡王</span>
+                        <span class="px-3 py-1 rounded-full bg-yellow-100 text-yellow-800 text-sm">社交面具</span>
+                        <span class="px-3 py-1 rounded-full bg-red-100 text-red-800 text-sm">绝对理性</span>
+                        <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-sm">厌蠢</span>
+                        <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-sm">慕强</span>
+                        <span class="px-3 py-1 rounded-full bg-green-100 text-green-800 text-sm">享受孤独</span>
+                        <span class="px-3 py-1 rounded-full bg-yellow-100 text-yellow-800 text-sm">闷声干大事</span>
+                        <span class="px-3 py-1 rounded-full bg-red-100 text-red-800 text-sm">高冷禁欲</span>
+                        <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-sm">天生反骨</span>
+                        <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-sm">情绪稳定</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 亲子组合展示区 -->
+            <div class="bg-gray-50 rounded-lg p-6 mb-8">
+                <h2 class="text-xl font-bold text-center mb-3" id="parent-child-combo">彩虹组INTJ和ENFP</h2>
+                <p class="text-gray-700 text-center" id="combo-description">
+                    你是我最美好的意外，像阳光遇上棱镜会折射出美丽的彩虹。
+                </p>
+            </div>
+            
+            <!-- 操作按钮 -->
+            <div class="space-y-4">
+                <button id="restart-btn" class="gradient-btn w-full py-3 rounded-lg text-white font-bold">
+                    重新养育
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // MBTI人格特征映射
+        const mbtiTraits = {
+            INTJ: ['独立', '完美主义', '绝对理性', '慕强', '享受孤独', '闷声干大事', '高冷禁欲', '天生反骨', '情绪稳定'],
+            INTP: ['好奇', '逻辑思维', '理性分析', '创新', '灵活变通', '冷静客观', '独立思考', '学术研究', '问题解决'],
+            ENTJ: ['领导力', '目标导向', '决策果断', '组织能力', '战略思维', '自信', '效率优先', '竞争意识', '责任担当'],
+            ENTP: ['创新思维', '辩论能力', '好奇心强', '灵活应变', '幽默风趣', '挑战权威', '多元兴趣', '创意无限', '逻辑分析'],
+            INFJ: ['同理心', '直觉敏锐', '理想主义', '深度思考', '价值观强', '洞察力', '利他主义', '情绪感知', '精神追求'],
+            INFP: ['理想主义', '价值观', '同理心', '创造力', '情感丰富', '追求意义', '个性独立', '艺术天赋', '人文关怀'],
+            ENFJ: ['领导力', '同理心', '社交能力', '责任感', '组织能力', '热情洋溢', '人际关系', '团队合作', '鼓舞人心'],
+            ENFP: ['热情', '创造力', '社交能力', '好奇心', '乐观向上', '理想主义', '灵活变通', '情感丰富', '人际和谐'],
+            ISTJ: ['责任感', '可靠性', '逻辑性', '组织能力', '传统价值观', '细致认真', '实际务实', '规则意识', '稳定性'],
+            ISFJ: ['责任感', '同理心', '细致入微', '服务精神', '传统价值观', '可靠性', '耐心细致', '和谐导向', '关怀他人'],
+            ESTJ: ['领导力', '组织能力', '责任感', '传统价值观', '决策果断', '效率优先', '规则意识', '实际务实', '可靠性'],
+            ESFJ: ['社交能力', '责任感', '同理心', '传统价值观', '团队合作', '热情洋溢', '关怀他人', '和谐导向', '服务精神'],
+            ISTP: ['动手能力', '逻辑思维', '冷静客观', '实际务实', '独立思考', '问题解决', '灵活性', '技术天赋', '冒险精神'],
+            ISFP: ['艺术天赋', '情感丰富', '个性独立', '和谐导向', '灵活变通', '审美能力', '人文关怀', '自然亲近', '创造力'],
+            ESTP: ['冒险精神', '社交能力', '实际务实', '应变能力', '竞争力', '行动力', '灵活性', '资源利用', '解决问题'],
+            ESFP: ['社交能力', '热情洋溢', '活在当下', '情感表达', '灵活性', '艺术天赋', '人际和谐', '享受生活', '创造力']
+        };
+        
+        // 亲子组合描述
+        const parentChildCombos = {
+            'INTJ': {
+                'INTJ': '棋手组INTJ和INTJ - 你在ta眼中看见自己，却不敢相认。',
+                'INFP': '不安定组INTJ和INFP - 你冷得像夜，她软得像梦。你们在彼此的边界上驻足，却不曾真正靠近。',
+                'INFJ': '神经脉络组INTJ和INFJ - 你们都在寻找意义，只是她走向人群，你走向自己。',
+                'INTP': '理性组INTJ和INTP - 你们用理性对话，却在沉默中交换了灵魂。',
+                'ENTJ': '君臣组INTJ和ENTJ - 一个想赢，一个不想输。你们注定并肩，也注定对峙。',
+                'ENTP': '辩论组INTJ和ENTP - 她挑战世界，你洞察人心。你们是彼此最危险的同谋。',
+                'ENFJ': '薄雾组INTJ和ENFJ - 她点燃世界，你筑起高墙。你们是彼此的例外与禁区。',
+                'ENFP': '彩虹组INTJ和ENFP - 你是我最美好的意外，像阳光遇上棱镜会折射出美丽的彩虹。',
+                'ISTJ': '傲娇组INTJ和ISTJ - 你们共建一座城，却从不问对方住在哪一层。',
+                'ISTP': '旁观组INTJ和ISTP - 你们不谈感情，却最懂彼此的手势与沉默。',
+                'ISFJ': '荒谬组INTJ和ISFJ - 她守护你遗忘的温柔，你却从未拆封。',
+                'ISFP': '玫瑰组INTJ和ISFP - 她画下你从未说出口的情绪，你却从不承认那是自己。',
+                'ESTJ': '征服组INTJ和ESTJ - 她准时，你精确。你们从未迟到，也从未相遇。',
+                'ESTP': '温差组INTJ和ESTP - 她赌明天，你赌永恒。你们都在冒险，只是方式不同。',
+                'ESFJ': '等待组INTJ和ESFJ - 她敲门，你沉默。她以为你在家，其实你从未离开。',
+                'ESFP': '虚实组INTJ和ESFP - 她在人群中燃烧，你在孤独中凝固。她是你唯一的失控。'
+            },
+            'INFP': {
+                'INTJ': '不安定组INFP和INTJ - 你在海里漂流，她在岛上筑塔。你们隔海相望。',
+                'INFP': '吟游组INFP和INFP - 两片湖水，倒映同一片星空，却从不交汇。',
+                'INFJ': '咏叹调组INFP和INFJ - 你们用同一种语言沉默，用同一滴眼泪写诗。',
+                'INTP': '银河组INFP和INTP - 她在构建宇宙，你在感受宇宙。你们是宇宙的两端。',
+                'ENTJ': '沉淀组INFP和ENTJ - 她刻下规则，你写下童话。碑文终将被风蚀。',
+                'ENTP': '思维组INFP和ENTP - 她拆解现实，你编织梦境。你们在交界处相遇。',
+                'ENFJ': '理想主义组INFP和ENFJ - 她温暖世界，你温暖她。你们是彼此的避风港。',
+                'ENFP': '童话组INFP和ENFP - 你们是两个世界的小孩，一个写故事，一个讲故事。',
+                'ISTJ': '挽歌组INFP和ISTJ - 她写实，你写意。信封里装着两种人生。',
+                'ISTP': '倾斜组INFP和ISTP - 她开路，你种花。你们在同一片森林里。',
+                'ISFJ': '慰藉组INFP和ISFJ - 她守护日常，你守护梦境。你们是彼此的根基。',
+                'ISFP': '造梦组INFP和ISFP - 她的世界是画，你的世界是诗。画与诗本是同源。',
+                'ESTJ': '旧报纸组INFP和ESTJ - 她丈量世界，你轻抚世界。你们从未争吵，也从未理解。',
+                'ESTP': '脉搏组INFP和ESTP - 她冲向未知，你记录未知。你们是彼此的眼睛。',
+                'ESFJ': '生理盐水组INFP和ESFJ - 她递来一杯茶，你写下一首诗。茶凉了，诗还在。',
+                'ESFP': '混沌组INFP和ESFP - 她点燃烟火，你写下烟火。烟火易逝，诗永恒。'
+            },
+            'INFJ': {
+                'INTJ': '神经脉络组INFJ和INTJ - 表面平静，深处汹涌。你们在同一片海里，却从不浮出水面。',
+                'INFP': '咏叹调组INFJ和INFP - 她牵引你的情绪，你照亮她的夜晚。你们互为引力。',
+                'INFJ': '昆玉组INFJ和INFJ - 你对着山谷喊话，回音告诉你：你并不孤独。',
+                'INTP': '太空垃圾组INFJ和INTP - 她在迷宫里画地图，你在迷宫里找出口。你们都是迷路的人。',
+                'ENTJ': '观察组INFJ和ENTJ - 她建灯塔，你引来风暴。你们注定对峙，也注定共存。',
+                'ENTP': '光海组INFJ和ENTP - 她看见墙上的裂缝，你看见裂缝里的光。',
+                'ENFJ': '灯塔组INFJ和ENFJ - 你照亮她前行的路，她为你点亮夜里的灯。',
+                'ENFP': '十四行诗组INFJ和ENFP - 她带来彩虹，你带来雨。没有雨，何来彩虹。',
+                'ISTJ': '窄门组INFJ和ISTJ - 她保存历史，你解读历史。你们是同一本书的封面与封底。',
+                'ISTP': '边缘组INFJ和ISTP - 她修理世界，你吟唱世界。世界因你们完整。',
+                'ISFJ': '潮汐组INFJ和ISFJ - 她默默燃烧，你静静守护。烛光虽微，足以取暖。',
+                'ISFP': '荆棘冠组INFJ和ISFP - 她画下你的梦，你梦见她的画。你们在梦境中相遇。',
+                'ESTJ': '陨石组INFJ和ESTJ - 她筑起城墙，你打开城门。你们守护的方式不同。',
+                'ESTP': '废墟组INFJ和ESTP - 她在悬崖边跳舞，你在悬崖边祈祷。你们都是冒险者。',
+                'ESFJ': '避风港组INFJ和ESFJ - 她建起港湾，你指引方向。你们是彼此的归处。',
+                'ESFP': '交际舞组INFJ和ESFP - 她在台上发光，你在台下落泪。你们都是戏中人。'
+            },
+            'ENFJ': {
+                'INTJ': '薄雾组ENFJ和INTJ - 你温暖世界，她冷静思考。薄雾散去，真相浮现。',
+                'INFP': '理想主义组ENFJ和INFP - 你们相信美好，只是方式不同。殊途同归。',
+                'INFJ': '灯塔组ENFJ和INFJ - 你照亮她前行的路，她为你点亮夜里的灯。',
+                'INTP': '量子纠缠组ENFJ和INTP - 你启发她思考，她启发你怀疑。互相启蒙。',
+                'ENTJ': '领袖组ENFJ和ENTJ - 两个核心，一个驱动人心，一个驱动世界。',
+                'ENTP': '号角组ENFJ和ENTP - 她点燃思想，你点燃人心。火种不息。',
+                'ENFJ': '燃烧组ENFJ和ENFJ - 两个太阳，世界永远不会黑暗。',
+                'ENFP': '朝阳组ENFJ和ENFP - 你们是早晨的阳光，温暖而不灼人，充满希望。',
+                'ISTJ': '山峦组ENFJ和ISTJ - 你守望未来，她守望过去。时间是你们的桥梁。',
+                'ISTP': '晚钟组ENFJ和ISTP - 你动员，她行动。没有她，理想只是空谈。',
+                'ISFJ': '扶手组ENFJ和ISFJ - 你远航，她守候。无论走多远，都有归处。',
+                'ISFP': '救赎组ENFJ和ISFP - 你表达，她感受。你们是情感的共振器。',
+                'ESTJ': '宿命组ENFJ和ESTJ - 你描绘蓝图，她付诸实践。梦想因她而实现。',
+                'ESTP': '悬崖组ENFJ和ESTP - 你号召，她冲锋。你们是变革的先驱。',
+                'ESFJ': '无字碑组ENFJ和ESFJ - 你们都在温暖世界，只是方式不同。世界因你们而温柔。',
+                'ESFP': '狂澜组ENFJ和ESFP - 你带来意义，她带来快乐。人生因你们而完整。'
+            },
+            'ENFP': {
+                'INTJ': '彩虹组ENFP和INTJ - 你是我最美好的意外，像阳光遇上棱镜会折射出美丽的彩虹。',
+                'INFP': '童话组ENFP和INFP - 你们是两个世界的小孩，一个写故事，一个讲故事。',
+                'INFJ': '十四行诗组ENFP和INFJ - 她深不见底，你波澜壮阔。海面之下，是另一个世界。',
+                'INTP': '翎羽组ENFP和INTP - 你们对世界充满好奇，只是她想知道为什么，你想知道还有什么。',
+                'ENTJ': '油画组ENFP和ENTJ - 你做梦，她实现梦。梦因她而不再虚幻。',
+                'ENTP': '气氛组ENFP和ENTP - 两个火花相遇，要么照亮世界，要么燃尽一切。',
+                'ENFJ': '朝阳组ENFP和ENFJ - 两束阳光，照进同一个房间。影子都变得温暖。',
+                'ENFP': '长空组ENFP和ENFP - 两只鸟在天空中相遇，然后各自飞向不同的云。',
+                'ISTJ': '极光组ENFP和ISTJ - 你想冒险，她求安稳。你们在中间地带相遇。',
+                'ISTP': '坠落唤醒组ENFP和ISTP - 你们都在探索世界，只是她用双手，你用双脚。',
+                'ISFJ': '杏花雨组ENFP和ISFJ - 她默默守护，你热情拥抱。都是温暖的方式。',
+                'ISFP': '深蓝组ENFP和ISFP - 你们都是艺术家，只是她的画布是画纸，你的画布是世界。',
+                'ESTJ': '丝绒靠椅组ENFP和ESTJ - 她建立秩序，你追求自由。自由需要秩序来保护。',
+                'ESTP': '熵增组ENFP和ESTP - 你们是冒险家，只是她赌上性命，你赌上梦想。',
+                'ESFJ': '雨过天晴组ENFP和ESFJ - 你们喜欢人群，只是她照顾人群，你感染人群。',
+                'ESFP': '霓虹组ENFP和ESFP - 两个派对之王，你们的相遇是一场永不结束的狂欢。'
+            },
+            'ENTJ': {
+                'INTJ': '君臣组ENTJ和INTJ - 她称王，你称帝。天下二分，各自为政。',
+                'INFP': '沉淀组ENTJ和INFP - 她建造王国，你种植花园。王国有边界，花园无边界。',
+                'INFJ': '观察组ENTJ和INFJ - 她看见未来，你创造未来。你们是时间的掌控者。',
+                'INTP': '寰宇组ENTJ和INTP - 她决策，你分析。没有你，她会犯错；没有她，你会空想。',
+                'ENTJ': '钟鼎组ENTJ和ENTJ - 两个帝王，一座江山。要么共存，要么毁灭。',
+                'ENTP': '龙骨组ENTJ和ENTP - 她推翻旧世界，你建立新世界。你们是历史的推动者。',
+                'ENFJ': '领袖组ENTJ和ENFJ - 她激励人心，你制定战略。你们是天生的统治者。',
+                'ENFP': '油画组ENTJ和ENFP - 她描绘理想，你付诸实践。理想国从不是梦。',
+                'ISTJ': '凝视组ENTJ和ISTJ - 她建高楼，你打地基。没有你，一切都会倒塌。',
+                'ISTP': '飞鸟组ENTJ和ISTP - 她发号施令，你完美执行。你们是最佳拍档。',
+                'ISFJ': '荫庇组ENTJ和ISFJ - 她冲锋陷阵，你守护后方。战争因你而胜利。',
+                'ISFP': '颂歌组ENTJ和ISFP - 她征服世界，你美化世界。世界需要你们。',
+                'ESTJ': '暴君组ENTJ和ESTJ - 她定规则，你执行规则。没有人敢违抗。',
+                'ESTP': '飓风组ENTJ和ESTP - 她开路，你跟进。你们是最先抵达终点的人。',
+                'ESFJ': '日月组ENTJ和ESFJ - 她征服，你怀柔。天下归心，你们各占一半。',
+                'ESFP': '焚烧组ENTJ和ESFP - 她赢得战争，你举办庆典。胜利因你而被铭记。'
+            },
+            'ENTP': {
+                'INTJ': '辩论组ENTP和INTJ - 她布局，你破局。棋逢对手，将遇良才。',
+                'INFP': '思维组ENTP和INFP - 她在梦里，你在梦外。你们隔着现实的墙对话。',
+                'INFJ': '光海组ENTP和INFJ - 她凝视深渊，你点燃火光。深渊因光而美丽。',
+                'INTP': '自由组ENTP和INTP - 你们可以从宇宙起源吵到明天早餐，乐此不疲。',
+                'ENTJ': '龙骨组ENTP和ENTJ - 她想要权力，你想要自由。革命成功后，你们会继续革命。',
+                'ENTP': '浪啸组ENTP和ENTP - 两颗流星，互相追逐，永不坠落，永不停止。',
+                'ENFJ': '号角组ENTP和ENFJ - 她动员群众，你煽动思想。你们改变世界的方式不同。',
+                'ENFP': '气氛组ENTP和ENFP - 两个火花相遇，要么燃烧世界，要么燃尽彼此。',
+                'ISTJ': '冰水混合物组ENTP和ISTJ - 她遵守规则，你打破规则。你们是规则的阴阳两面。',
+                'ISTP': '暗巷组ENTP和ISTP - 她动手尝试，你动脑创新。实验室是你们的游乐园。',
+                'ISFJ': '倒吊人组ENTP和ISFJ - 她维持平衡，你打破平衡。世界因你们而动态。',
+                'ISFP': '锈斑组ENTP和ISFP - 她给你灵感，你给她表达。艺术因你们而多元。',
+                'ESTJ': '审判组ENTP和ESTJ - 她建立秩序，你制造混乱。混乱之后，新的秩序诞生。',
+                'ESTP': '出走组ENTP和ESTP - 她冒险，你策划冒险。你们是最佳冒险搭档。',
+                'ESFJ': '河流组ENTP和ESFJ - 她维系关系，你拓展关系。你们的朋友圈覆盖全世界。',
+                'ESFP': '漂泊组ENTP和ESFP - 她制造快乐，你制造话题。你们的派对永远不会结束。'
+            },
+            'ISTJ': {
+                'INTJ': '傲娇组ISTJ和INTJ - 你们共建一座城，却从不问对方住在哪一层。',
+                'INFP': '挽歌组ISTJ和INFP - 她唱挽歌，你记历史。挽歌终将被遗忘，历史不会。',
+                'INFJ': '窄门组ISTJ和INFJ - 你们走向同一扇门，只是她看见了光，你看见了门。',
+                'INTP': '证明组ISTJ和INTP - 她需要证明一切，你接受一切。你们都是对的。',
+                'ENTJ': '凝视组ISTJ和ENTJ - 她凝视远方，你凝视当下。远方由当下组成。',
+                'ENTP': '冰水混合物组ISTJ和ENTP - 她在沸腾，你在凝固。你们是同一个物体的两种形态。',
+                'ENFJ': '山峦组ISTJ和ENFJ - 她仰望山峦，你成为山峦。山峦不语，却见证一切。',
+                'ENFP': '极光组ISTJ和ENFP - 她追逐极光，你记录极光。极光因你而永恒。',
+                'ISTJ': '街道组ISTJ和ISTJ - 两条平行的街道，永远相伴，永不交汇。',
+                'ISTP': '铁灰组ISTJ和ISTP - 你们都是金属的颜色，坚硬、冷静、可靠。',
+                'ISFJ': '下午茶组ISTJ和ISFJ - 每天下午三点，你们在同一时间喝茶，从不说一句话。',
+                'ISFP': '液态化石组ISTJ和ISFP - 她柔软如液体，你坚硬如化石。时间让你们成为一体。',
+                'ESTJ': '岩层组ISTJ和ESTJ - 你们是同一块岩石的不同岩层，紧密相连，却永远平行。',
+                'ESTP': '海峡组ISTJ和ESTP - 她汹涌澎湃，你静水深流。海峡因你们而存在。',
+                'ESFJ': '刻度组ISTJ和ESFJ - 她量度情感，你量度时间。情感需要时间来证明。',
+                'ESFP': '夜鹰组ISTJ和ESFP - 她在夜晚歌唱，你在夜晚守望。夜晚因你们而完整。'
+            },
+            'ISTP': {
+                'INTJ': '旁观组ISTP和INTJ - 她旁观世界，你修理世界。世界需要被看见，也需要被修理。',
+                'INFP': '倾斜组ISTP和INFP - 世界倾斜时，她流泪，你扶正。你们是彼此的平衡。',
+                'INFJ': '边缘组ISTP和INFJ - 你们站在世界的边缘，只是她想跳下去，你想看看下面有什么。',
+                'INTP': '修电脑组ISTP和INTP - 她负责理论，你负责实践。电脑修好了，世界也修好了。',
+                'ENTJ': '飞鸟组ISTP和ENTJ - 她翱翔天际，你脚踏实地。飞鸟终将落地。',
+                'ENTP': '暗巷组ISTP和ENTP - 她在暗巷里思考，你在暗巷里行动。暗巷因你们而不黑暗。',
+                'ENFJ': '晚钟组ISTP和ENFJ - 钟声响起时，她祈祷，你倾听。钟声为你们而鸣。',
+                'ENFP': '坠落唤醒组ISTP和ENFP - 她坠落时，你接住她。唤醒她的，是你的双手。',
+                'ISTJ': '铁灰组ISTP和ISTJ - 你们都是金属的颜色，坚硬、冷静、可靠。',
+                'ISTP': '匕首组ISTP和ISTP - 两把匕首，可以互相伤害，也可以并肩作战。',
+                'ISFJ': '磷光组ISTP和ISFJ - 她默默发光，你看见光。磷光虽弱，足以照亮彼此。',
+                'ISFP': '放逐组ISTP和ISFP - 你们放逐自己，只是她放逐到画里，你放逐到山里。',
+                'ESTJ': '瑞士军刀组ISTP和ESTJ - 她点燃焰火，你制造焰火。焰火因你们而绚烂。',
+                'ESTP': '焰火组ISTP和ESTP - 你们都是滚烫的，只是她流淌，你凝固。',
+                'ESFJ': '融化组ISTP和ESFJ - 她温暖你，你融化她。你们是彼此的春天。',
+                'ESFP': '金绿宝石组ISTP和ESFP - 她闪耀如金，你深邃如绿。宝石因你们而珍贵。'
+            },
+            'ISFJ': {
+                'INTJ': '荒谬组ISFJ和INTJ - 她觉得世界荒谬，你守护世界。荒谬因你而温柔。',
+                'INFP': '慰藉组ISFJ和INFP - 她受伤时，你递上创可贴。创可贴很小，足够治愈。',
+                'INFJ': '潮汐组ISFJ和INFJ - 她涨潮时，你退潮。你们是同一片海的呼吸。',
+                'INTP': '雨夜组ISFJ和INTP - 雨夜，她思考宇宙，你关好窗户。宇宙很远，家很近。',
+                'ENTJ': '荫庇组ISFJ和ENTJ - 她冲锋陷阵，你守护后方。胜利因你而无后顾之忧。',
+                'ENTP': '倒吊人组ISFJ和ENTP - 她倒着看世界，你正着看世界。你们看到的是同一个世界。',
+                'ENFJ': '扶手组ISFJ和ENFJ - 她攀登高峰，你成为扶手。攀登因你而安全。',
+                'ENFP': '杏花雨组ISFJ和ENFP - 杏花雨落时，她奔跑，你撑伞。雨因你们而美丽。',
+                'ISTJ': '下午茶组ISFJ和ISTJ - 每天下午三点，你们在同一时间喝茶，从不说一句话。',
+                'ISTP': '磷光组ISFJ和ISTP - 她默默发光，你看见光。磷光虽弱，足以照亮彼此。',
+                'ISFJ': '烛光组ISFJ和ISFJ - 两根蜡烛，互相照亮，互相温暖。烛光虽微，足以驱散黑暗。',
+                'ISFP': '云霞组ISFJ和ISFP - 她如云霞般绚烂，你如天空般包容。云霞因天空而美丽。',
+                'ESTJ': '冰镇甜点组ISFJ和ESTJ - 她热烈如榴花，你清冷如白露。榴花与白露，本是同根生。',
+                'ESTP': '单枪帆船组ISFJ和ESTP - 她扬帆远航，你守望港口。帆船终将归来。',
+                'ESFJ': '榴花白露组ISFJ和ESFJ - 她热情似火，你温柔如冰。冰火交融，甜点正好。',
+                'ESFP': '奔赴组ISFJ和ESFP - 她奔赴山海，你奔赴她。山海很远，她很近。'
+            },
+            'ISFP': {
+                'INTJ': '玫瑰组ISFP和INTJ - 她理性如刀，你感性如花。玫瑰有刺，也有香。',
+                'INFP': '造梦组ISFP和INFP - 你们一起造梦，只是她画梦，你写梦。梦因你们而真实。',
+                'INFJ': '荆棘冠组ISFP和INFJ - 她戴着荆棘冠冕，你画下荆棘。冠冕因你而美丽。',
+                'INTP': '旧梦组ISFP和INTP - 她分析旧梦，你重绘旧梦。旧梦因你们而新生。',
+                'ENTJ': '颂歌组ISFP和ENTJ - 她谱写颂歌，你唱出颂歌。颂歌因你们而流传。',
+                'ENTP': '锈斑组ISFP和ENTP - 她看见锈斑，你画下锈斑。锈斑因你们而成为艺术。',
+                'ENFJ': '救赎组ISFP和ENFJ - 她救赎世界，你救赎她。救赎因你们而完整。',
+                'ENFP': '深蓝组ISFP和ENFP - 她是深蓝的海，你是深蓝的天。海天一色，不分彼此。',
+                'ISTJ': '液态化石组ISFP和ISTJ - 她柔软如液体，你坚硬如化石。时间让你们成为一体。',
+                'ISTP': '放逐组ISFP和ISTP - 你们放逐自己，只是她放逐到画里，你放逐到山里。',
+                'ISFJ': '云霞组ISFP和ISFJ - 她如云霞般绚烂，你如天空般包容。云霞因天空而美丽。',
+                'ISFP': '藻井组ISFP和ISFP - 你们是藻井上的彩绘，各自美丽，共同构成一个世界。',
+                'ESTJ': '石膏刻像组ISFP和ESTJ - 她切割玻璃，你彩绘玻璃。教堂因你们而神圣。',
+                'ESTP': '桑葚组ISFP和ESTP - 她采桑葚，你画桑葚。桑葚因你们而甜美。',
+                'ESFJ': '染料组ISFP和ESFJ - 她提供染料，你挥洒染料。画布因你们而绚烂。',
+                'ESFP': '彩绘玻璃组ISFP和ESFP - 她如黄金闪耀，你如黄金温润。黄金因你们而珍贵。'
+            },
+            'ESFJ': {
+                'INTJ': '等待组ESFJ和INTJ - 她等待时机，你等待她。等待因你们而值得。',
+                'INFP': '生理盐水组ESFJ和INFP - 她流泪时，你递上盐水。咸与咸相遇，成了治愈。',
+                'INFJ': '避风港组ESFJ和INFJ - 她远航归来，你张开双臂。避风港因你们而温暖。',
+                'INTP': '憧憬组ESFJ和INTP - 她憧憬未来，你规划未来。未来因你们而可期。',
+                'ENTJ': '日月组ESFJ和ENTJ - 她如日当空，你如月温柔。日月同辉，世界明亮。',
+                'ENTP': '河流组ESFJ和ENTP - 她奔流不息，你灌溉两岸。河流因你们而滋养万物。',
+                'ENFJ': '无字碑组ESFJ和ENFJ - 她立下丰碑，你守护丰碑。无字碑因你们而有声。',
+                'ENFP': '雨过天晴组ESFJ和ENFP - 她带来彩虹，你等待天晴。雨过天晴，世界如洗。',
+                'ISTJ': '刻度组ESFJ和ISTJ - 她量度情感，你量度时间。情感需要时间来证明。',
+                'ISTP': '融化组ESFJ和ISTP - 她温暖你，你融化她。你们是彼此的春天。',
+                'ISFJ': '榴花白露组ESFJ和ISFJ - 她热烈如榴花，你清冷如白露。榴花与白露，本是同根生。',
+                'ISFP': '染料组ESFJ和ISFP - 她提供染料，你挥洒染料。画布因你们而绚烂。',
+                'ESTJ': '告诫组ESFJ和ESTJ - 她告诫世界，你告诫她。告诫因你们而温柔。',
+                'ESTP': '存在组ESFJ和ESTP - 她证明存在，你体验存在。存在因你们而有意义。',
+                'ESFJ': '琥珀组ESFJ和ESFJ - 你们是同一滴琥珀，包裹着时间的记忆。',
+                'ESFP': '晨昏组ESFJ和ESFP - 她在晨光中醒来，你在黄昏中守候。晨昏交替，岁月静好。'
+            },
+            'ESFP': {
+                'INTJ': '虚实组ESFP和INTJ - 她活在现实，你活在当下。虚实之间，是你们的世界。',
+                'INFP': '混沌组ESFP和INFP - 世界混沌初开，你们在混沌中跳舞。',
+                'INFJ': '交际舞组ESFP和INFJ - 她跳探戈，你跳华尔兹。不同的舞步，同一支舞。',
+                'INTP': '轻逸组ESFP和INTP - 她轻如鸿毛，你逸如清风。轻逸因你们而自由。',
+                'ENTJ': '焚烧组ESFP和ENTJ - 她焚烧旧世界，你点燃新世界。火焰因你们而永恒。',
+                'ENTP': '漂泊组ESFP和ENTP - 她漂泊四海，你漂泊人间。漂泊因你们而浪漫。',
+                'ENFJ': '狂澜组ESFP和ENFJ - 她掀起狂澜，你在狂澜中冲浪。狂澜因你们而壮阔。',
+                'ENFP': '霓虹组ESFP和ENFP - 她如霓虹绚烂，你如霓虹多彩。霓虹因你们而闪耀。',
+                'ISTJ': '夜鹰组ESFP和ISTJ - 她在夜晚歌唱，你在夜晚守望。夜晚因你们而完整。',
+                'ISTP': '金绿宝石组ESFP和ISTP - 她闪耀如金，你深邃如绿。宝石因你们而珍贵。',
+                'ISFJ': '奔赴组ESFP和ISFJ - 她奔赴山海，你奔赴她。山海很远，她很近。',
+                'ISFP': '彩绘玻璃组ESFP和ISFP - 她如黄金闪耀，你如黄金温润。黄金因你们而珍贵。',
+                'ESTJ': '煌煌组ESFP和ESTJ - 她煌煌如昼，你煌煌如夜。昼夜交替，世界不息。',
+                'ESTP': '黄金组ESFP和ESTP - 她如黄金闪耀，你如黄金温润。黄金因你们而珍贵。',
+                'ESFJ': '晨昏组ESFP和ESFJ - 她在晨光中醒来，你在黄昏中守候。晨昏交替，岁月静好。',
+                'ESFP': '烟草组ESFP和ESFP - 两颗烟花相遇，瞬间爆燃，照亮整个夜空。'
+            },
+            'ESTJ': {
+                'INTJ': '征服组ESTJ和INTJ - 你们都想征服世界，只是她征服人心，你征服规则。',
+                'INFP': '旧报纸组ESTJ和INFP - 她把旧报纸扔掉，你把旧报纸存档。时间会证明谁对谁错。',
+                'INFJ': '陨石组ESTJ和INFJ - 陨石坠落时，她看见预言，你看见石头。你们都对。',
+                'INTP': '黑箱组ESTJ和INTP - 她打开黑箱，你记录黑箱。黑箱因你们而透明。',
+                'ENTJ': '暴君组ESTJ和ENTJ - 两个暴君，要么统治世界，要么毁灭世界。',
+                'ENTP': '审判组ESTJ和ENTP - 她审判世界，你审判她。审判永无止境。',
+                'ENFJ': '宿命组ESTJ和ENFJ - 她相信宿命，你创造宿命。宿命因你们而存在。',
+                'ENFP': '丝绒靠椅组ESTJ和ENFP - 她坐在丝绒座椅上做梦，你制造丝绒座椅。梦因你而舒适。',
+                'ISTJ': '岩层组ESTJ和ISTJ - 你们是同一块岩石的不同岩层，紧密相连，却永远平行。',
+                'ISTP': '瑞士军刀组ESTJ和ISTP - 你们都是多功能的工具，只是她用，你修。',
+                'ISFJ': '冰镇甜点组ESTJ和ISFJ - 她热情似火，你温柔如冰。冰火交融，甜点正好。',
+                'ISFP': '石膏刻像组ESTJ和ISFP - 她雕刻石膏，你打磨石膏。雕像因你们而完美。',
+                'ESTJ': '百叶窗组ESTJ和ESTJ - 你们是同一扇百叶窗，各自开合，共同控制光线。',
+                'ESTP': '史诗组ESTJ和ESTP - 她谱写史诗，你传唱史诗。史诗因你们而不朽。',
+                'ESFJ': '告诫组ESTJ和ESFJ - 她告诫世界，你告诫她。告诫因你们而温柔。',
+                'ESFP': '煌煌组ESTJ和ESFP - 她煌煌如昼，你煌煌如夜。昼夜交替，世界不息。'
+            },
+            'ESTP': {
+                'INTJ': '温差组ESTP和INTJ - 她冷若冰霜，你热情似火。温差产生风暴。',
+                'INFP': '脉搏组ESTP和INFP - 她感受脉搏，你跳动脉搏。生命因你们而鲜活。',
+                'INFJ': '废墟组ESTP和INFJ - 她在废墟上祈祷，你在废墟上跳舞。废墟因你们而重生。',
+                'INTP': '游戏组ESTP和INTP - 她把世界当作游戏，你设计游戏规则。游戏因你们而有趣。',
+                'ENTJ': '飓风组ESTP和ENTJ - 她掀起飓风，你在飓风中冲浪。飓风因你们而精彩。',
+                'ENTP': '出走组ESTP和ENTP - 她从世界出走，你向世界出发。你们在途中相遇。',
+                'ENFJ': '悬崖组ESTP和ENFJ - 她站在悬崖边呼唤，你在悬崖边跳跃。悬崖因你们而壮丽。',
+                'ENFP': '熵增组ESTP和ENFP - 世界趋向混乱，你们制造混乱。混乱因你们而有序。',
+                'ISTJ': '海峡组ESTP和ISTJ - 她汹涌澎湃，你静水深流。海峡因你们而存在。',
+                'ISTP': '焰火组ESTP和ISTP - 你们都是滚烫的，只是她流淌，你凝固。',
+                'ISFJ': '单枪帆船组ESTP和ISFJ - 她温暖你，你融化她。你们是彼此的春天。',
+                'ISFP': '桑葚组ESTP和ISFP - 她采桑葚，你画桑葚。桑葚因你们而甜美。',
+                'ESTJ': '史诗组ESTP和ESTJ - 她谱写史诗，你传唱史诗。史诗因你们而不朽。',
+                'ESTP': '长庚组ESTP和ESTP - 你们是同一颗星，只是她升起，你落下。',
+                'ESFJ': '存在组ESTP和ESFJ - 她证明存在，你体验存在。存在因你们而有意义。',
+                'ESFP': '黄金组ESTP和ESFP - 她如黄金闪耀，你如黄金温润。黄金因你们而珍贵。'
+            },
+            '默认': '你们的组合充满独特的化学反应，相互影响并共同成长'
+        };
+        
+        // 显示结果
+        function displayResult() {
+            // 获取计算结果
+            const childMbti = localStorage.getItem('childMbti') || 'INTJ';
+            const parentMbti = localStorage.getItem('parentMbti') || '';
+            
+            // 更新MBTI类型
+            const mbtiElement = document.getElementById('child-mbti');
+            if (mbtiElement) {
+                mbtiElement.textContent = childMbti;
+            }
+            
+            // 更新词云图
+            const wordCloudElement = document.getElementById('word-cloud');
+            if (wordCloudElement) {
+                const traits = mbtiTraits[childMbti] || mbtiTraits.INTJ;
+                let wordCloudHTML = '<div class="flex flex-wrap justify-center gap-2">';
+                
+                // 生成词云标签
+                traits.forEach((trait, index) => {
+                    const colors = ['purple', 'blue', 'green', 'yellow', 'red'];
+                    const colorIndex = index % colors.length;
+                    wordCloudHTML += `<span class="px-3 py-1 rounded-full bg-${colors[colorIndex]}-100 text-${colors[colorIndex]}-800 text-sm">${trait}</span>`;
+                });
+                
+                wordCloudHTML += '</div>';
+                wordCloudElement.innerHTML = wordCloudHTML;
+            }
+            
+            // 更新亲子组合
+            const comboElement = document.getElementById('parent-child-combo');
+            const descriptionElement = document.getElementById('combo-description');
+            
+            if (comboElement && descriptionElement) {
+                if (parentMbti && parentChildCombos[parentMbti] && parentChildCombos[parentMbti][childMbti]) {
+                    const comboText = parentChildCombos[parentMbti][childMbti];
+                    const comboParts = comboText.split(' - ');
+                    // 提取纯组合名（不包含任何MBTI信息）
+                    let comboName = comboParts[0];
+                    // 移除组合名中的MBTI类型和连接词
+                    comboName = comboName.replace(/和.*$/, '').replace(/组合/, '').replace(/[A-Z]{4}$/, '').trim();
+                    // 按照要求的格式显示：组合名：家长MBTI × 孩子MBTI
+                    comboElement.textContent = `${comboName}：${parentMbti} × ${childMbti}`;
+                    descriptionElement.textContent = comboParts[1] || comboText;
+                } else {
+                    comboElement.textContent = `组合：${parentMbti || ''} × ${childMbti}`;
+                    descriptionElement.textContent = parentChildCombos.default;
+                }
+            }
+        }
+        
+        // 页面加载时显示结果
+        window.addEventListener('DOMContentLoaded', displayResult);
+        
+        // 重新养育按钮点击事件
+        const restartBtn = document.getElementById('restart-btn');
+        restartBtn.addEventListener('click', function() {
+            // 清除本地存储
+            localStorage.removeItem('childMbti');
+            localStorage.removeItem('mbtiScores');
+            // 跳转到开始页面
+            window.location.href = 'index.html';
+        });
+    </script>
+</body>
+</html>
